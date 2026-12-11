@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: gold cross above a white open book.
+     Drawn as a vector so the repository needs no PNG binaries.
+     Viewport is the standard 108x108 adaptive-icon canvas; the
+     artwork stays inside the central safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- gold cross -->
+    <path
+        android:fillColor="#E8B33C"
+        android:pathData="M51,22 L57,22 L57,29 L64,29 L64,35 L57,35 L57,46 L51,46 L51,35 L44,35 L44,29 L51,29 Z" />
+
+    <!-- open book: left page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,56 C47,50 37,48 28,50 L28,80 C37,78 47,80 54,86 Z" />
+
+    <!-- open book: right page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,56 C61,50 71,48 80,50 L80,80 C71,78 61,80 54,86 Z" />
+
+    <!-- book spine -->
+    <path
+        android:strokeColor="#013676"
+        android:strokeWidth="2"
+        android:pathData="M54,56 L54,86" />
+
+    <!-- page text lines (banded rows) -->
+    <path
+        android:strokeColor="#013676"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.35"
+        android:pathData="M33,58 C39,57 45,58 50,61" />
+    <path
+        android:strokeColor="#013676"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.35"
+        android:pathData="M33,66 C39,65 45,66 50,69" />
+    <path
+        android:strokeColor="#013676"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.35"
+        android:pathData="M58,61 C63,58 69,57 75,58" />
+    <path
+        android:strokeColor="#013676"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.35"
+        android:pathData="M58,69 C63,66 69,65 75,66" />
+</vector>

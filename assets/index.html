@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>聖經閱讀器</title>
+<style>
+:root{--bg:#ffffff;--band:#e9e9e9;--text:#000000;--num:#0b2a5b;--bar:#0a1f44;--bar-text:#fff;
+--border:#c9c9c9;--accent:#b45309;--sel:#fff3c4;--check:#c47b12;--font:24px;--muted:#4b4b4b}
+body.dark{--bg:#000000;--band:#333333;--text:#f2f2f2;--num:#e3c878;--bar:#1a1a1a;--bar-text:#f2f2f2;
+--border:#4a4a4a;--accent:#e3c878;--sel:#54431a;--check:#d9b96a;--muted:#c9c9c9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bar);color:var(--bar-text);
+padding:8px;display:flex;align-items:center;gap:6px}
+header .title{font-weight:900;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);
+border-radius:10px;padding:7px 7px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
+header button.iconbtn{padding:6px 7px;line-height:0}
+header button.iconbtn svg{width:19px;height:19px;display:block}
+@media (max-width:380px){header .title{font-size:16px}header button{font-size:13px;padding:6px 6px}
+header button.iconbtn{padding:5px 6px}header button.iconbtn svg{width:18px;height:18px}}
+#searchOverlay{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--text);display:none}
+#searchOverlay.show{display:block}
+.searchbar{background:var(--bar);color:var(--bar-text);padding:8px;display:flex;align-items:center;gap:6px}
+.searchbar input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;
+font-size:19px;font-weight:700;background:var(--bg);color:var(--text);outline:none}
+.searchbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);
+border-radius:10px;padding:9px 10px;font-size:15px;font-weight:800;white-space:nowrap;flex:none}
+#searchMsg{padding:14px 16px 4px;color:var(--muted);font-size:16px;font-weight:700;line-height:1.7}
+.searchitem{display:flex;align-items:center;gap:10px;padding:16px 18px;background:var(--bg);
+cursor:pointer;font-size:calc(var(--font)*.85);font-weight:900;border-bottom:1px solid var(--border)}
+.searchitem:nth-child(even){background:var(--band)}
+.searchitem .grow{flex:1;min-width:0}
+.searchitem .small{font-size:15px;color:var(--muted);font-weight:700}
+#searchResults{overflow-y:auto;max-height:calc(100vh - 120px)}
+main{padding:54px 0 140px}
+.view{display:none}.view.active{display:block}
+.sub{color:var(--muted);margin:12px 16px 6px;font-size:14px;font-weight:600}
+.verse{position:relative;display:flex;gap:8px;padding:12px 8px;background:var(--bg);cursor:pointer;align-items:flex-start}
+.verse:nth-child(even){background:var(--band)}
+.verse.selected{background:var(--sel)}
+.verse.flash{background:var(--sel);box-shadow:inset 0 0 0 3px var(--check)}
+.num{color:var(--num);font-weight:900;font-size:calc(var(--font)*.8);min-width:2.6em;
+line-height:1.45;flex:none}
+.text{font-size:var(--font);font-weight:700;line-height:1.45;letter-spacing:0;text-align:left;flex:1;min-width:0}
+.mark{position:absolute;right:4px;top:8px;font-size:16px;line-height:1.2;pointer-events:none}
+.check{position:absolute;right:6px;bottom:8px;font-size:18px;font-weight:900;color:var(--check);line-height:1.2;visibility:hidden;pointer-events:none}
+.verse.selected .check{visibility:visible}
+.rowitem{display:flex;align-items:center;gap:10px;padding:20px 18px;background:var(--bg);cursor:pointer;
+font-size:24px;font-weight:900;border-bottom:1px solid var(--border)}
+.rowitem:nth-child(even){background:var(--band)}
+.rowitem .grow{flex:1}
+.rowitem .arrow{color:var(--muted);font-size:26px;font-weight:900}
+.rowitem .small{font-size:15px;color:var(--muted);font-weight:700}
+.status{padding:34px 20px;font-size:19px;font-weight:700;line-height:1.8;color:var(--muted)}
+.status button{font-size:18px;font-weight:900;padding:12px 22px;border-radius:12px;border:0;
+background:var(--bar);color:#fff;margin-top:14px}
+footer.source{padding:18px 16px 8px;color:var(--muted);font-size:14px;font-weight:600}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);
+display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+nav.bottom button{flex:1;background:rgba(255,255,255,.16);color:#fff;
+border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:16px 4px;
+font-size:19px;font-weight:900;white-space:nowrap}
+nav.bottom button.on{background:var(--bar-text);color:var(--bar)}
+#actionbar{position:fixed;left:0;right:0;bottom:76px;z-index:29;background:var(--bar);color:#fff;
+display:none;align-items:center;gap:8px;padding:10px 12px;box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+#actionbar.show{display:flex}
+#actionbar .info{font-weight:900;font-size:16px;margin-right:auto;min-width:0;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#actionbar button{border:0;border-radius:10px;padding:12px 14px;font-size:17px;font-weight:900;
+background:var(--bar-text);color:var(--bar);white-space:nowrap;flex:none}
+#actionbar button.ghost{background:rgba(255,255,255,.18);color:#fff}
+#loadHint{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:40;
+background:rgba(0,0,0,.82);color:#fff;padding:8px 18px;border-radius:999px;border:0;
+font-size:15px;font-weight:800;display:none;max-width:92vw;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#loadHint.show{display:block}
+#loadHint.retry{pointer-events:auto;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:50;
+background:rgba(0,0,0,.88);color:#fff;padding:12px 20px;border-radius:999px;
+font-size:16px;font-weight:800;display:none;max-width:90vw;text-align:center}
+#toast button{margin-left:14px;background:none;border:0;color:#ffd54d;
+font-size:16px;font-weight:900;padding:2px 4px;cursor:pointer}
+.bmrow{display:flex;gap:10px;align-items:flex-start;padding:16px;background:var(--bg);
+border-bottom:1px solid var(--border)}
+.bmrow:nth-child(even){background:var(--band)}
+.bmrow .go{flex:1;background:none;border:0;text-align:left;color:var(--text);padding:0;cursor:pointer}
+.bmrow .ref{font-size:20px;font-weight:900}
+.bmrow .preview{font-size:16px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:4px}
+.bmrow .del{flex:none;border:1px solid var(--border);background:var(--bg);color:var(--text);
+border-radius:10px;padding:10px 12px;font-size:15px;font-weight:800}
+.bmtools{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg);
+border-bottom:1px solid var(--border)}
+.bmtools .info{flex:1;font-size:16px;font-weight:800;color:var(--muted)}
+.bmtools button{flex:none;border:1px solid var(--border);background:var(--band);color:var(--text);
+border-radius:10px;padding:10px 14px;font-size:16px;font-weight:900;white-space:nowrap}
+.bmrow.bmsel{background:var(--sel)}
+.bmcheck{flex:none;width:30px;height:30px;border-radius:8px;border:3px solid #0a7a5c;
+background:var(--bg);color:#fff;font-size:20px;font-weight:900;line-height:24px;
+text-align:center;margin-top:2px}
+.bmrow.bmsel .bmcheck{background:#0a7a5c}
+body.dark .bmcheck{border-color:#2fbf8f}
+body.dark .bmrow.bmsel .bmcheck{background:#0a7a5c}
+nav.bottom button.danger{background:#b3261e;color:#fff;border-color:#b3261e}
+nav.bottom button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<header>
+  <div class="title" id="headTitle">聖經閱讀器</div>
+  <button id="searchBtn" class="iconbtn" aria-label="搜尋跳章" title="搜尋跳章"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
+  <button id="smaller">A−</button>
+  <button id="bigger">A＋</button>
+  <button id="themeBtn">夜間</button>
+  <button id="bmBtn">書籤</button>
+</header>
+
+<main>
+  <section id="view-reader" class="view active">
+    <div id="verses"></div>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）</footer>
+  </section>
+  <section id="view-books" class="view"><div id="bookList"></div></section>
+  <section id="view-chapters" class="view"><div id="chapterList"></div></section>
+  <section id="view-bookmarks" class="view"><div id="bookmarkList"></div></section>
+</main>
+
+<div id="searchOverlay">
+  <div class="searchbar">
+    <button id="searchCancel">取消</button>
+    <input id="searchInput" type="text" placeholder="例如：林前13、約3:16" autocomplete="off" autocapitalize="off">
+    <button id="searchGo">前往</button>
+  </div>
+  <div id="searchMsg"></div>
+  <div id="searchResults"></div>
+</div>
+
+<div id="actionbar">
+  <span class="info" id="selInfo"></span>
+  <button id="copyBtn">複製</button>
+  <button id="bookmarkBtn">加書籤</button>
+  <button id="clearBtn" class="ghost">清除</button>
+</div>
+
+<nav class="bottom" id="bottomNav"></nav>
+<button id="loadHint"></button>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" style="display:none">復原</button></div>
+
+<script>
+"use strict";
+var BOOKS=[
+["創世記","創",50,0],["出埃及記","出",40,0],["利未記","利",27,0],["民數記","民",36,0],["申命記","申",34,0],
+["約書亞記","書",24,0],["士師記","士",21,0],["路得記","得",4,0],["撒母耳記上","撒上",31,0],["撒母耳記下","撒下",24,0],
+["列王紀上","王上",22,0],["列王紀下","王下",25,0],["歷代志上","代上",29,0],["歷代志下","代下",36,0],["以斯拉記","拉",10,0],
+["尼希米記","尼",13,0],["以斯帖記","斯",10,0],["約伯記","伯",42,0],["詩篇","詩",150,0],["箴言","箴",31,0],
+["傳道書","傳",12,0],["雅歌","歌",8,0],["以賽亞書","賽",66,0],["耶利米書","耶",52,0],["耶利米哀歌","哀",5,0],
+["以西結書","結",48,0],["但以理書","但",12,0],["何西阿書","何",14,0],["約珥書","珥",3,0],["阿摩司書","摩",9,0],
+["俄巴底亞書","俄",1,0],["約拿書","拿",4,0],["彌迦書","彌",7,0],["那鴻書","鴻",3,0],["哈巴谷書","哈",3,0],
+["西番雅書","番",3,0],["哈該書","該",2,0],["撒迦利亞書","亞",14,0],["瑪拉基書","瑪",4,0],
+["馬太福音","太",28,1],["馬可福音","可",16,1],["路加福音","路",24,1],["約翰福音","約",21,1],["使徒行傳","徒",28,1],
+["羅馬書","羅",16,1],["哥林多前書","林前",16,1],["哥林多後書","林後",13,1],["加拉太書","加",6,1],["以弗所書","弗",6,1],
+["腓立比書","腓",4,1],["歌羅西書","西",4,1],["帖撒羅尼迦前書","帖前",5,1],["帖撒羅尼迦後書","帖後",3,1],
+["提摩太前書","提前",6,1],["提摩太後書","提後",4,1],["提多書","多",3,1],["腓利門書","門",1,1],["希伯來書","來",13,1],
+["雅各書","雅",5,1],["彼得前書","彼前",5,1],["彼得後書","彼後",3,1],["約翰壹書","約一",5,1],["約翰貳書","約二",1,1],
+["約翰參書","約三",1,1],["猶大書","猶",1,1],["啟示錄","啟",22,1]];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var store={
+ get:function(k,f){try{var v=localStorage.getItem("bible-reader:"+k);return v===null?f:JSON.parse(v)}catch(e){return f}},
+ set:function(k,v){try{localStorage.setItem("bible-reader:"+k,JSON.stringify(v))}catch(e){}}
+};
+var state=store.get("state",{book:22,chapter:31,font:24,dark:false});
+if(!BOOKS[state.book])state={book:22,chapter:31,font:24,dark:false};
+var bookmarks=store.get("bookmarks",[]);
+var bmMulti=false,bmChecked={};
+var currentVerses=[];
+var selected={};
+var view="reader";
+var testament=BOOKS[state.book][3];
+var chapterBook=state.book;
+var toastTimer=null;
+var loadingChapter=false;   /* 正在抓使用者要看的章節 */
+var loadSeq=0;              /* 換章序號，舊請求回來直接丟棄 */
+var displayed=null;         /* 目前畫面上實際顯示的 {book,chapter} */
+
+function toast(msg){var t=$("toast");$("toastMsg").textContent=msg;
+ $("toastUndo").style.display="none";t.style.display="block";
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},2200)}
+function undoToast(msg,onUndo){var t=$("toast"),u=$("toastUndo");
+ $("toastMsg").textContent=msg;u.style.display="";t.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.style.display="none"},5000);
+ u.onclick=function(){clearTimeout(toastTimer);t.style.display="none";onUndo()}}
+function buzz(){try{
+ if(window.AndroidBridge&&AndroidBridge.vibrate){AndroidBridge.vibrate(60);return}
+ if(navigator.vibrate)navigator.vibrate(60);
+}catch(e){}}
+function saveState(){store.set("state",state)}
+function applySettings(){
+ document.documentElement.style.setProperty("--font",state.font+"px");
+ document.body.classList.toggle("dark",!!state.dark);
+ $("themeBtn").textContent=state.dark?"日間":"夜間";saveState();
+}
+function setView(v){
+ view=v;
+ ["reader","books","chapters","bookmarks"].forEach(function(x){
+   $("view-"+x).classList.toggle("active",x===v)});
+ /* 回到閱讀頁時即時同步書籤小紅標（書籤可能剛在列表頁被刪/復原） */
+ if(v==="reader")refreshBookmarkMarks();
+ renderBottom();updateHeader();window.scrollTo(0,0);
+}
+function updateHeader(){
+ var b=BOOKS[state.book];
+ if(view==="reader")$("headTitle").textContent=b[0]+" 第"+state.chapter+"章";
+ else if(view==="books")$("headTitle").textContent=(testament?"新約":"舊約")+"書卷";
+ else if(view==="chapters"){var cb=BOOKS[chapterBook];
+   $("headTitle").textContent=cb[0]+" 共"+cb[2]+"章"}
+ else $("headTitle").textContent="我的書籤";
+}
+function navBtn(label,fn,on){
+ var b=document.createElement("button");b.textContent=label;
+ if(on)b.className="on";b.onclick=fn;return b;
+}
+function renderBottom(){
+ var nav=$("bottomNav");nav.innerHTML="";
+ if(view==="reader"){
+  nav.appendChild(navBtn("上一章",function(){stepChapter(-1)}));
+  nav.appendChild(navBtn("選擇章篇",function(){testament=BOOKS[state.book][3];renderBooks();setView("books")}));
+  nav.appendChild(navBtn("下一章",function(){stepChapter(1)}));
+ }else if(view==="books"){
+  nav.appendChild(navBtn("舊約",function(){testament=0;renderBooks();updateHeader();renderBottom()},testament===0));
+  nav.appendChild(navBtn("書籤",function(){renderBookmarks();setView("bookmarks")}));
+  nav.appendChild(navBtn("新約",function(){testament=1;renderBooks();updateHeader();renderBottom()},testament===1));
+ }else if(view==="chapters"){
+  nav.appendChild(navBtn("上一卷",function(){if(chapterBook>0){chapterBook--;renderChapters();updateHeader()}}));
+  nav.appendChild(navBtn("回到書卷",function(){testament=BOOKS[chapterBook][3];renderBooks();setView("books")}));
+  nav.appendChild(navBtn("下一卷",function(){if(chapterBook<65){chapterBook++;renderChapters();updateHeader()}}));
+ }else if(bmMulti){
+  var n=bmCheckedList().length;
+  nav.appendChild(navBtn("取消",exitBmMulti));
+  var delBtn=navBtn("刪除已選 ("+n+")",
+   deleteCheckedBookmarks);
+  delBtn.className="danger";delBtn.disabled=!n;
+  nav.appendChild(delBtn);
+ }else{
+  nav.appendChild(navBtn("回到閱讀",function(){setView("reader")}));
+  nav.appendChild(navBtn("選擇章篇",function(){renderBooks();setView("books")}));
+  nav.appendChild(navBtn("書籤",function(){},true));
+ }
+}
+function renderBooks(){
+ var html="";
+ BOOKS.forEach(function(b,i){
+  if(b[3]!==testament)return;
+  html+='<div class="rowitem" data-book="'+i+'"><span class="grow">'+esc(b[0])+
+   ' <span class="small">共'+b[2]+'章</span></span><span class="arrow">&gt;</span></div>';
+ });
+ $("bookList").innerHTML=html;
+ Array.prototype.forEach.call($("bookList").children,function(el){
+  el.onclick=function(){chapterBook=Number(el.getAttribute("data-book"));
+   renderChapters();setView("chapters")};
+ });
+}
+function renderChapters(){
+ var b=BOOKS[chapterBook],html="";
+ for(var c=1;c<=b[2];c++){
+  html+='<div class="rowitem" data-chap="'+c+'"><span class="grow">第 '+c+
+   ' 章</span><span class="arrow">&gt;</span></div>';
+ }
+ $("chapterList").innerHTML=html;
+ Array.prototype.forEach.call($("chapterList").children,function(el){
+  el.onclick=function(){go(chapterBook,Number(el.getAttribute("data-chap")))};
+ });
+}
+function isBookmarked(verse){
+ return bookmarks.some(function(b){return b.book===state.book&&
+  b.chapter===state.chapter&&b.verse===verse});
+}
+/* 逐列更新目前顯示章節的書籤小紅標，不重渲染整章，
+   所以捲動位置與選取狀態都不受影響。
+   以 displayed（畫面上實際那一章）為準，載入新章保留舊畫面時也不會錯標。 */
+function refreshBookmarkMarks(){
+ var book=displayed?displayed.book:state.book;
+ var chap=displayed?displayed.chapter:state.chapter;
+ Array.prototype.forEach.call(
+  document.querySelectorAll("#verses .verse"),function(el){
+   var verse=Number(el.getAttribute("data-verse"));
+   var mark=el.querySelector(".mark");
+   if(!mark)return;
+   var on=bookmarks.some(function(b){return b.book===book&&
+    b.chapter===chap&&b.verse===verse});
+   mark.textContent=on?"🔖":"";
+  });
+ updateActionBar();
+}
+function renderVerses(){
+ var b=BOOKS[state.book],html="";
+ currentVerses.forEach(function(v){
+  html+='<div class="verse'+(selected[v.verse]?" selected":"")+'" data-verse="'+v.verse+'">'+
+   '<span class="num">'+state.chapter+":"+v.verse+'</span>'+
+   '<span class="text">'+esc(v.text)+'</span>'+
+   '<span class="mark">'+(isBookmarked(v.verse)?"🔖":"")+'</span>'+
+   '<span class="check">✓</span></div>';
+ });
+ $("verses").innerHTML=html;
+ Array.prototype.forEach.call($("verses").children,function(el){
+  el.onclick=function(){toggleSelect(el,Number(el.getAttribute("data-verse")))};
+ });
+ updateActionBar();
+}
+var suppressClickUntil=0;
+function toggleSelect(el,verse){
+ if(loadingChapter)return; /* 畫面還是舊章節時不要選，避免出處對不上 */
+ if(Date.now()<suppressClickUntil)return;
+ if(selected[verse]){delete selected[verse];el.classList.remove("selected")}
+ else{selected[verse]=true;el.classList.add("selected")}
+ updateActionBar();
+}
+function selectedList(){
+ return Object.keys(selected).map(Number).sort(function(a,b){return a-b});
+}
+function refLabel(list){
+ var b=BOOKS[state.book];
+ var ranges=[],start=list[0],prev=list[0];
+ for(var i=1;i<list.length;i++){
+  if(list[i]===prev+1){prev=list[i]}
+  else{ranges.push(start===prev?start:start+"-"+prev);start=prev=list[i]}
+ }
+ ranges.push(start===prev?start:start+"-"+prev);
+ return b[0]+" "+state.chapter+":"+ranges.join(",");
+}
+function updateActionBar(){
+ var list=selectedList(),bar=$("actionbar");
+ if(view!=="reader"||!list.length){bar.classList.remove("show");return}
+ bar.classList.add("show");
+ $("selInfo").textContent="已選 "+list.length+" 節";
+ var allBm=list.every(isBookmarked);
+ $("bookmarkBtn").textContent=allBm?"移除書籤":"加書籤";
+}
+function clearSelection(){
+ selected={};
+ Array.prototype.forEach.call(document.querySelectorAll(".verse.selected"),
+  function(el){el.classList.remove("selected")});
+ updateActionBar();
+}
+var reqSeq=0,pending={};
+window.__onChapter=function(id,payload){
+ var cb=pending[id];delete pending[id];if(cb)cb(payload);
+};
+function fetchChapter(abbr,chap,done){
+ var url="https://bible.fhl.net/json/qb.php?chineses="+encodeURIComponent(abbr)+
+  "&chap="+chap+"&version=unv&strong=0&gb=0";
+ if(window.AndroidBridge&&AndroidBridge.fetchUrl){
+  var id="r"+(++reqSeq);pending[id]=done;
+  try{AndroidBridge.fetchUrl(url,id);return}catch(e){}
+ }
+ fetch(url).then(function(r){return r.text()}).then(done)
+  .catch(function(){done(null)});
+}
+function cacheKeyFor(book,chap){return "cache:"+BOOKS[book][1]+":"+chap}
+function parseVerses(payload){
+ try{
+  var d=JSON.parse(payload);
+  if(d&&d.status==="success"&&d.record&&d.record.length){
+   return d.record.map(function(r){return{verse:Number(r.sec),
+    text:String(r.bible_text||"").trim()}});
+  }
+ }catch(e){}
+ return null;
+}
+function showLoadHint(text,retryTarget){
+ var h=$("loadHint");h.textContent=text;h.className="show"+(retryTarget?" retry":"");
+ h.onclick=retryTarget?function(){
+   state.book=retryTarget.book;state.chapter=retryTarget.chapter;saveState();
+   loadChapter(retryTarget.scrollVerse);
+ }:null;
+}
+function hideLoadHint(){var h=$("loadHint");h.className="";h.onclick=null}
+function loadChapter(scrollVerse){
+ clearSelection();
+ var mySeq=++loadSeq;
+ var myBook=state.book,myChap=state.chapter,b=BOOKS[myBook];
+ var cached=store.get(cacheKeyFor(myBook,myChap),null);
+ if(cached&&cached.length){
+  loadingChapter=false;hideLoadHint();
+  currentVerses=cached;displayed={book:myBook,chapter:myChap};
+  updateHeader();renderVerses();afterLoad(scrollVerse);
+  schedulePrefetch();
+  return;
+ }
+ /* 還沒抓到之前保留舊章節畫面，不清空、不捲動，避免跳動 */
+ loadingChapter=true;
+ var keepOld=!!(displayed&&currentVerses.length&&
+   document.querySelector("#verses .verse"));
+ if(keepOld){
+  showLoadHint("載入 "+b[0]+" 第"+myChap+"章…");
+ }else{
+  updateHeader();
+  $("verses").innerHTML='<div class="status">載入經文中…</div>';
+ }
+ fetchChapter(b[1],myChap,function(payload){
+  if(mySeq!==loadSeq)return; /* 使用者已換到別章，這筆丟棄 */
+  loadingChapter=false;
+  var verses=parseVerses(payload);
+  if(!verses){
+   if(keepOld&&displayed){
+    /* 退回畫面上那一章，標題與經文保持一致，可點提示重試 */
+    state.book=displayed.book;state.chapter=displayed.chapter;saveState();
+    updateHeader();
+    showLoadHint("載入失敗，點這裡再試一次",
+     {book:myBook,chapter:myChap,scrollVerse:scrollVerse});
+    setTimeout(function(){if(!loadingChapter)hideLoadHint()},8000);
+   }else{
+    hideLoadHint();
+    $("verses").innerHTML='<div class="status">經文載入失敗，可能是網路問題。'+
+     '<br><button id="retryBtn">再試一次</button></div>';
+    $("retryBtn").onclick=function(){loadChapter(scrollVerse)};
+   }
+   return;
+  }
+  hideLoadHint();
+  currentVerses=verses;displayed={book:myBook,chapter:myChap};
+  store.set(cacheKeyFor(myBook,myChap),verses);
+  updateHeader();renderVerses();afterLoad(scrollVerse);
+  schedulePrefetch();
+ });
+}
+/* ---- 背景預抓：相鄰章優先，之後同卷慢慢補齊 ---- */
+var prefetchGen=0,prefetchTimer=null,prefetchBusy=false;
+function adjacent(book,chap,delta){
+ var bk=book,ch=chap+delta;
+ if(ch<1){if(bk===0)return null;bk--;ch=BOOKS[bk][2]}
+ else if(ch>BOOKS[bk][2]){if(bk===65)return null;bk++;ch=1}
+ return{book:bk,chapter:ch};
+}
+function schedulePrefetch(){
+ var gen=++prefetchGen;
+ clearTimeout(prefetchTimer);
+ var book=state.book,chap=state.chapter,queue=[];
+ [adjacent(book,chap,1),adjacent(book,chap,-1)].forEach(function(t){
+  if(t)queue.push({book:t.book,chapter:t.chapter,delay:900});
+ });
+ /* 同卷其他章：由近而遠（+2,-2,+3,-3…），每章間隔數秒慢慢抓 */
+ var total=BOOKS[book][2];
+ for(var d=2;d<total;d++){
+  if(chap+d<=total)queue.push({book:book,chapter:chap+d,delay:5000});
+  if(chap-d>=1)queue.push({book:book,chapter:chap-d,delay:5000});
+ }
+ var idx=0;
+ function next(){
+  if(gen!==prefetchGen)return;
+  while(idx<queue.length&&
+   store.get(cacheKeyFor(queue[idx].book,queue[idx].chapter),null))idx++;
+  if(idx>=queue.length)return;
+  var item=queue[idx];
+  prefetchTimer=setTimeout(function(){
+   if(gen!==prefetchGen)return;
+   /* 使用者正在等章節、App 在背景、或已有預抓在跑：先等一下再說 */
+   if(loadingChapter||prefetchBusy||document.hidden){
+    prefetchTimer=setTimeout(next,2000);return}
+   idx++;
+   prefetchBusy=true;
+   fetchChapter(BOOKS[item.book][1],item.chapter,function(payload){
+    prefetchBusy=false;
+    var verses=parseVerses(payload);
+    if(verses)store.set(cacheKeyFor(item.book,item.chapter),verses);
+    /* 失敗就放棄這一章，不重試，避免轟炸伺服器 */
+    next();
+   });
+  },item.delay);
+ }
+ next();
+}
+function afterLoad(scrollVerse){
+ if(scrollVerse){
+  var el=document.querySelector('.verse[data-verse="'+scrollVerse+'"]');
+  if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");
+   setTimeout(function(){el.classList.remove("flash")},2500)}
+  else{window.scrollTo(0,0);toast("這一章沒有第 "+scrollVerse+" 節")}
+ }else window.scrollTo(0,0);
+}
+function go(book,chapter,scrollVerse){
+ state.book=book;state.chapter=chapter;saveState();
+ if(view!=="reader")setView("reader");
+ else renderBottom();
+ loadChapter(scrollVerse);
+}
+function stepChapter(delta){
+ var book=state.book,chap=state.chapter+delta;
+ if(chap<1){if(book===0){toast("已經是第一章了");return}
+  book--;chap=BOOKS[book][2]}
+ else if(chap>BOOKS[book][2]){if(book===65){toast("已經是最後一章了");return}
+  book++;chap=1}
+ go(book,chap);
+}
+function formatCopyText(list){
+ var verses=[];
+ list.forEach(function(vn){
+  var v=currentVerses.filter(function(x){return x.verse===vn})[0];
+  if(v)verses.push({verse:vn,text:(v.text||"").trim()});
+ });
+ if(!verses.length)return "";
+ if(verses.length===1)return refLabel(list)+" "+verses[0].text;
+ var lines=[refLabel(list)];
+ verses.forEach(function(v){lines.push(state.chapter+":"+v.verse+" "+v.text)});
+ return lines.join("\n");
+}
+function copySelected(){
+ var list=selectedList();if(!list.length)return;
+ var text=formatCopyText(list);if(!text)return;
+ var ok=false;
+ if(window.AndroidBridge&&AndroidBridge.copyText){
+  try{ok=!!AndroidBridge.copyText(text)}catch(e){}
+ }
+ if(ok){toast("已複製 "+list.length+" 節經文");clearSelection();return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){
+   toast("已複製 "+list.length+" 節經文");clearSelection();
+  }).catch(function(){fallbackCopy(text)});
+ }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+ var ta=document.createElement("textarea");ta.value=text;
+ ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ ta.select();
+ try{document.execCommand("copy");toast("已複製經文");clearSelection()}
+ catch(e){toast("複製失敗，請長按經文手動複製")}
+ document.body.removeChild(ta);
+}
+function bookmarkSelected(){
+ var list=selectedList();if(!list.length)return;
+ var allBm=list.every(isBookmarked);
+ if(allBm){
+  bookmarks=bookmarks.filter(function(b){
+   return !(b.book===state.book&&b.chapter===state.chapter&&
+    list.indexOf(b.verse)>=0)});
+  toast("已移除書籤");
+ }else{
+  var added=0;
+  list.forEach(function(vn){
+   if(isBookmarked(vn))return;
+   var v=currentVerses.filter(function(x){return x.verse===vn})[0];
+   bookmarks.unshift({book:state.book,chapter:state.chapter,verse:vn,
+    text:v?v.text:"",at:Date.now()});added++;
+  });
+  toast("已加書籤 "+added+" 節");
+ }
+ store.set("bookmarks",bookmarks);
+ clearSelection();refreshBookmarkMarks();
+}
+function bmCheckedList(){
+ return Object.keys(bmChecked).map(Number)
+  .filter(function(i){return bmChecked[i]&&bookmarks[i]})
+  .sort(function(a,b){return a-b});
+}
+function exitBmMulti(){
+ bmMulti=false;bmChecked={};
+ renderBookmarks();renderBottom();
+}
+function deleteCheckedBookmarks(){
+ var list=bmCheckedList();if(!list.length)return;
+ var snapshot=bookmarks.slice();
+ var drop={};list.forEach(function(i){drop[i]=true});
+ bookmarks=bookmarks.filter(function(b,i){return !drop[i]});
+ store.set("bookmarks",bookmarks);
+ bmMulti=false;bmChecked={};
+ renderBookmarks();renderBottom();
+ refreshBookmarkMarks();
+ buzz();
+ undoToast("已刪除 "+list.length+" 個書籤",function(){
+  bookmarks=snapshot;store.set("bookmarks",bookmarks);
+  renderBookmarks();renderBottom();
+  refreshBookmarkMarks();
+  toast("已復原 "+list.length+" 個書籤");
+ });
+}
+function renderBookmarks(){
+ var el=$("bookmarkList");
+ if(!bookmarks.length){
+  bmMulti=false;bmChecked={};
+  el.innerHTML='<div class="status">還沒有書籤。<br>讀經時點選經文，再按下方「加書籤」就會存在這裡。</div>';
+  return;
+ }
+ var n=bmCheckedList().length;
+ var tools=bmMulti
+  ?'<div class="bmtools"><span class="info">已選 '+n+' 個書籤</span>'+
+   '<button id="bmAll">'+(n===bookmarks.length?"取消全選":"全選")+'</button>'+
+   '<button id="bmCancel">取消</button></div>'
+  :'<div class="bmtools"><span class="info">共 '+bookmarks.length+' 個書籤</span>'+
+   '<button id="bmMultiBtn">多選刪除</button></div>';
+ el.innerHTML=tools+bookmarks.map(function(b,i){
+  var checked=!!bmChecked[i];
+  if(bmMulti){
+   return '<div class="bmrow'+(checked?" bmsel":"")+'" data-check="'+i+'">'+
+    '<span class="bmcheck">'+(checked?"\u2713":"")+'</span>'+
+    '<div class="go"><div class="ref">'+esc(BOOKS[b.book][0])+" "+b.chapter+":"+b.verse+'</div>'+
+    '<div class="preview">'+esc(b.text)+'</div></div></div>';
+  }
+  return '<div class="bmrow"><button class="go" data-i="'+i+'">'+
+   '<div class="ref">'+esc(BOOKS[b.book][0])+" "+b.chapter+":"+b.verse+'</div>'+
+   '<div class="preview">'+esc(b.text)+'</div></button>'+
+   '<button class="del" data-del="'+i+'">刪除</button></div>';
+ }).join("");
+ if(bmMulti){
+  $("bmCancel").onclick=exitBmMulti;
+  $("bmAll").onclick=function(){
+   if(bmCheckedList().length===bookmarks.length)bmChecked={};
+   else{bmChecked={};bookmarks.forEach(function(b,i){bmChecked[i]=true})}
+   renderBookmarks();renderBottom();
+  };
+  Array.prototype.forEach.call(el.querySelectorAll("[data-check]"),function(row){
+   row.onclick=function(){
+    var i=Number(row.getAttribute("data-check"));
+     if(bmChecked[i])delete bmChecked[i];else bmChecked[i]=true;
+    renderBookmarks();renderBottom();
+   };
+  });
+  return;
+ }
+ $("bmMultiBtn").onclick=function(){
+  bmMulti=true;bmChecked={};
+  renderBookmarks();renderBottom();
+ };
+ Array.prototype.forEach.call(el.querySelectorAll(".go"),function(btn){
+  btn.onclick=function(){var b=bookmarks[Number(btn.getAttribute("data-i"))];
+   go(b.book,b.chapter,b.verse)};
+ });
+ Array.prototype.forEach.call(el.querySelectorAll("[data-del]"),function(btn){
+  btn.onclick=function(){
+   var snapshot=bookmarks.slice();
+   bookmarks.splice(Number(btn.getAttribute("data-del")),1);
+   store.set("bookmarks",bookmarks);renderBookmarks();renderBottom();
+   refreshBookmarkMarks();
+   buzz();
+   undoToast("已刪除書籤",function(){
+    bookmarks=snapshot;store.set("bookmarks",bookmarks);
+    renderBookmarks();renderBottom();
+    refreshBookmarkMarks();
+    toast("已復原書籤");
+   })};
+ });
+}
+$("copyBtn").onclick=copySelected;
+$("bookmarkBtn").onclick=bookmarkSelected;
+$("clearBtn").onclick=clearSelection;
+$("smaller").onclick=function(){setFontSize(state.font-2,true)};
+$("bigger").onclick=function(){setFontSize(state.font+2,true)};
+$("themeBtn").onclick=function(){state.dark=!state.dark;applySettings()};
+$("bmBtn").onclick=function(){renderBookmarks();setView("bookmarks")};
+var touchX=null,touchY=null;
+var pinching=false,pinchStartDist=0,pinchStartFont=24;
+function touchDist(t){
+ var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;
+ return Math.sqrt(dx*dx+dy*dy);
+}
+function setFontSize(f,save){
+ state.font=Math.round(Math.max(16,Math.min(40,f))*2)/2;
+ document.documentElement.style.setProperty("--font",state.font+"px");
+ if(save)saveState();
+}
+document.addEventListener("touchstart",function(e){
+ if(searchOpen)return;
+ if(e.touches.length===2){
+  pinching=true;touchX=null;touchY=null;
+  pinchStartDist=touchDist(e.touches);pinchStartFont=state.font;
+  suppressClickUntil=Date.now()+600;
+  e.preventDefault();
+ }else if(e.touches.length===1&&!pinching){
+  touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
+ }
+},{passive:false});
+document.addEventListener("touchmove",function(e){
+ if(pinching&&e.touches.length===2){
+  e.preventDefault();
+  if(pinchStartDist>0)setFontSize(pinchStartFont*touchDist(e.touches)/pinchStartDist,false);
+ }
+},{passive:false});
+document.addEventListener("touchend",function(e){
+ if(pinching){
+  if(e.touches.length<2){
+   pinching=false;touchX=null;touchY=null;
+   suppressClickUntil=Date.now()+400;saveState();
+  }
+  return;
+ }
+ if(searchOpen||touchX===null||view!=="reader")return;
+ var dx=e.changedTouches[0].clientX-touchX;
+ var dy=e.changedTouches[0].clientY-touchY;touchX=null;
+ if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.6)stepChapter(dx<0?1:-1);
+},{passive:true});
+document.addEventListener("touchcancel",function(){
+ if(pinching){pinching=false;saveState()}
+ touchX=null;touchY=null;
+},{passive:true});
+window.__back=function(){
+ if(searchOpen){closeSearch();return true}
+ if(view==="bookmarks"&&bmMulti){exitBmMulti();return true}
+ if(view!=="reader"){setView("reader");return true}
+ if(selectedList().length){clearSelection();return true}
+ return false;
+};
+
+/* ---- 文字快速跳章：解析（純邏輯，可獨立測試） ---- */
+// SEARCH-PARSER-BEGIN
+var EXTRA_ALIASES={
+ 8:["撒母耳上"],9:["撒母耳下"],10:["列王上"],11:["列王下"],
+ 12:["歷代上"],13:["歷代下"],24:["哀歌"],
+ 39:["馬太"],40:["馬可"],41:["路加"],42:["約翰"],43:["使徒"],
+ 61:["約翰壹","約翰一書","約翰一","約壹","約一書"],
+ 62:["約翰貳","約翰二書","約翰二","約貳","約二書"],
+ 63:["約翰參","約翰三書","約翰三","約參","約三書"]
+};
+function bookAliases(i){
+ var name=BOOKS[i][0],abbr=BOOKS[i][1],list=[name,abbr];
+ var stripped=name.replace(/(福音|書|記|篇|錄)$/,"");
+ if(stripped.length>=2&&stripped!==name)list.push(stripped);
+ (EXTRA_ALIASES[i]||[]).forEach(function(a){list.push(a)});
+ return list;
+}
+function cnNum(s){
+ var d={"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+ if(s==="廿")return 20;if(s==="卅")return 30;
+ var total=0,section=0,lastDigit=null,seen=false;
+ for(var i=0;i<s.length;i++){
+  var c=s[i];
+  if(c==="廿"||c==="卅"){section+=(c==="廿"?20:30);lastDigit=null;seen=true}
+  else if(d.hasOwnProperty(c)){lastDigit=d[c];seen=true}
+  else if(c==="十"){
+   section+=(lastDigit===null?1:lastDigit)*10;lastDigit=null;seen=true;
+  }else if(c==="百"){
+   section+=(lastDigit===null?1:lastDigit)*100;lastDigit=null;seen=true;
+  }else return null;
+ }
+ if(!seen)return null;
+ total=section+(lastDigit===null?0:lastDigit);
+ return total;
+}
+function parseNumToken(s){
+ if(/^[0-9]+$/.test(s))return parseInt(s,10);
+ return cnNum(s);
+}
+function normalizeSearch(s){
+ return String(s||"")
+  .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)})
+  .replace(/：/g,":").replace(/[\s　，。、]/g,"");
+}
+function matchBookExact(part){
+ var found=[];
+ for(var i=0;i<BOOKS.length;i++){
+  if(bookAliases(i).indexOf(part)>=0)found.push(i);
+ }
+ if(found.length===1)return found[0];
+ if(found.length>1)return -2;
+ return -1;
+}
+function parseSearchInput(raw){
+ var s=normalizeSearch(raw);
+ if(!s)return{error:"empty"};
+ var m=s.match(/^(.+?)(?:第)?([0-9]+|[零一二三四五六七八九十百廿卅]+)(?:章)?(?:[:：]([0-9]+)(?:-[0-9]+)?|(?:第)?([0-9]+|[零一二三四五六七八九十百廿卅]+)節)?$/);
+ var bookPart,chapter=null,verse=null;
+ if(m&&matchBookExact(m[1])!==-1||m&&/[0-9]/.test(s)){
+  bookPart=m[1];chapter=parseNumToken(m[2]);
+  var vt=m[3]||m[4];
+  if(vt!==undefined&&vt!==null&&vt!=="")verse=parseNumToken(vt);
+ }else if(m&&matchBookExact(s)===-1&&/[零一二三四五六七八九十百廿卅]/.test(s)&&m[1].length>=1){
+  /* 中文數字章號、書卷可能是簡稱前綴（如「林前第十三章」已在上面命中；
+     「哥林多第十三章」書卷不完整，仍拆出章號供候選使用） */
+  bookPart=m[1];chapter=parseNumToken(m[2]);
+  var vt2=m[3]||m[4];
+  if(vt2!==undefined&&vt2!==null&&vt2!=="")verse=parseNumToken(vt2);
+ }else{
+  bookPart=s;
+ }
+ if(chapter!==null&&(chapter===null||isNaN(chapter)||chapter<1))
+  return{error:"bad-chapter",bookPart:bookPart};
+ if(verse!==null&&(verse===null||isNaN(verse)||verse<1))
+  return{error:"bad-verse",bookPart:bookPart,chapter:chapter};
+ var book=matchBookExact(bookPart);
+ if(book>=0&&chapter!==null&&chapter>BOOKS[book][2])
+  return{error:"chapter-range",book:book,bookPart:bookPart,chapter:chapter,verse:verse};
+ return{book:book,bookPart:bookPart,chapter:chapter,verse:verse};
+}
+function searchCandidates(raw){
+ var p=parseSearchInput(raw);
+ if(p.error)return{candidates:[],parsed:p};
+ var out=[];
+ function label(book,chapter,verse){
+  if(chapter===null)return BOOKS[book][0];
+  return BOOKS[book][0]+" 第"+chapter+"章"+(verse?":"+verse:"");
+ }
+ if(p.book>=0){
+  out.push({book:p.book,chapter:p.chapter,verse:p.verse,
+   label:label(p.book,p.chapter,p.verse),
+   small:p.chapter===null?("共"+BOOKS[p.book][2]+"章，點選選章"):"點選前往"});
+  if(p.chapter===null){
+   /* 只打書名時也列出同開頭的其他書卷（如「約翰」→約翰福音、約翰壹書…） */
+   for(var k=0;k<BOOKS.length&&out.length<10;k++){
+    if(k===p.book)continue;
+    var al=bookAliases(k),hit2=false;
+    for(var q=0;q<al.length;q++)if(al[q].indexOf(p.bookPart)===0){hit2=true;break}
+    if(hit2)out.push({book:k,chapter:null,verse:null,label:BOOKS[k][0],
+     small:"共"+BOOKS[k][2]+"章，點選選章"});
+   }
+  }
+  return{candidates:out,parsed:p};
+ }
+ for(var i=0;i<BOOKS.length&&out.length<10;i++){
+  var aliases=bookAliases(i),hit=false;
+  for(var j=0;j<aliases.length;j++){
+   if(aliases[j].indexOf(p.bookPart)===0){hit=true;break}
+  }
+  if(!hit)continue;
+  if(p.chapter!==null&&p.chapter>BOOKS[i][2])continue;
+  out.push({book:i,chapter:p.chapter,verse:p.verse,
+   label:label(i,p.chapter,p.verse),
+   small:p.chapter===null?("共"+BOOKS[i][2]+"章，點選選章"):"點選前往"});
+ }
+ return{candidates:out,parsed:p};
+}
+// SEARCH-PARSER-END
+
+/* ---- 文字快速跳章：介面 ---- */
+var searchOpen=false;
+function openSearch(){
+ searchOpen=true;
+ $("searchOverlay").classList.add("show");
+ $("searchInput").value="";
+ renderSearch();
+ setTimeout(function(){$("searchInput").focus()},60);
+}
+function closeSearch(){
+ searchOpen=false;
+ $("searchOverlay").classList.remove("show");
+ $("searchInput").blur();
+}
+function renderSearch(){
+ var raw=$("searchInput").value;
+ var r=searchCandidates(raw),p=r.parsed,msg=$("searchMsg"),box=$("searchResults");
+ if(p.error==="empty"){
+  msg.textContent="輸入書卷和章節就可以直接跳過去，例如「林前13」「哥林多前書第十三章」「約3:16」。";
+  box.innerHTML="";return;
+ }
+ if(p.error==="chapter-range"){
+  msg.textContent=BOOKS[p.book][0]+"只有 "+BOOKS[p.book][2]+" 章，沒有第 "+p.chapter+" 章。";
+  box.innerHTML="";return;
+ }
+ if(!r.candidates.length){
+  msg.textContent="找不到，請試試：林前13、詩篇23、約3:16";
+  box.innerHTML="";return;
+ }
+ msg.textContent=r.candidates.length>1?"點選要前往的書卷：":"";
+ box.innerHTML=r.candidates.map(function(c,i){
+  return '<div class="searchitem" data-i="'+i+'"><span class="grow">'+esc(c.label)+
+   ' <span class="small">'+esc(c.small)+'</span></span><span class="arrow">&gt;</span></div>';
+ }).join("");
+ Array.prototype.forEach.call(box.children,function(el){
+  el.onclick=function(){jumpToCandidate(r.candidates[Number(el.getAttribute("data-i"))])};
+ });
+}
+function jumpToCandidate(c){
+ if(!c)return;
+ closeSearch();
+ if(c.chapter===null){
+  chapterBook=c.book;testament=BOOKS[c.book][3];
+  renderChapters();setView("chapters");
+ }else go(c.book,c.chapter,c.verse||undefined);
+}
+function submitSearch(){
+ var r=searchCandidates($("searchInput").value);
+ if(r.candidates.length===1||(r.candidates.length>1&&r.parsed.book>=0)){
+  jumpToCandidate(r.candidates[0]);
+ }else if(r.candidates.length>1){
+  $("searchMsg").textContent="有好幾個符合的，請點選一個：";
+ }else renderSearch();
+}
+$("searchBtn").onclick=openSearch;
+$("searchCancel").onclick=closeSearch;
+$("searchGo").onclick=submitSearch;
+$("searchInput").addEventListener("input",renderSearch);
+$("searchInput").addEventListener("keydown",function(e){
+ if(e.key==="Enter"){e.preventDefault();submitSearch()}
+ else if(e.key==="Escape")closeSearch();
+});
+
+applySettings();renderBottom();updateHeader();loadChapter();
+</script>
+</body>
+</html>

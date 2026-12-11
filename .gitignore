@@ -1,0 +1,22 @@
+# build output
+build/
+*.apk
+*.apks
+*.aab
+*.idsig
+*.class
+*.dex
+
+# signing material — never commit these
+*.keystore
+*.jks
+keystore-pass*
+*password*
+*.pem
+*.key
+
+# local working files
+backup-*/
+icon-options/
+.muse-github-snapshot-sync.json
+.muse-github-snapshot-sync.json.tmp-*
