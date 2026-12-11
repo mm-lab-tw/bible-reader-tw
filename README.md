@@ -74,6 +74,12 @@ repo 內不需要任何 PNG 圖檔即可編譯。
 - `res/` — icon 與顏色資源
 - `build.sh` — 編譯腳本
 
+## 關於這個專案
+
+這個 App 是 Chiu 和 AI 助手 MM（Muse）一起做的：Chiu 負責想清楚要什麼、
+好不好用，MM 負責寫程式。起因只是 Chiu 原本在用的聖經 App 改版後
+版面變得不好讀，找不到合適的替代品，就自己做了一個。
+
 ## 授權
 
 本專案程式碼以 **GNU General Public License v3.0（GPL-3.0）** 授權，
