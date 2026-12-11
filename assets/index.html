@@ -68,6 +68,27 @@ nav.bottom button.on{background:var(--bar-text);color:var(--bar)}
 nav.bottom button.bmnav{background:#96702a;color:#fff;border-color:#96702a}
 body.dark nav.bottom button.bmnav{background:#c9a959;color:#1a1a1a;border-color:#c9a959}
 header .title.clickable{cursor:pointer}
+header .title span{padding:8px 3px;display:inline-block}
+#panelWrap{position:fixed;inset:0;z-index:40;display:none}
+#panelWrap.show{display:block}
+#panelShade{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+#panel{position:absolute;top:54px;left:8px;right:8px;max-height:72vh;overflow-y:auto;
+background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:14px;
+box-shadow:0 12px 32px rgba(0,0,0,.35);padding:8px}
+#panel .phead{display:flex;align-items:center;gap:8px;padding:6px 8px 10px}
+#panel .phead .ptitle{flex:1;font-size:18px;font-weight:900}
+#panel .phead button{background:var(--band);color:var(--text);border:1px solid var(--border);
+border-radius:10px;padding:8px 12px;font-size:15px;font-weight:800}
+#panel .phead button.on{background:var(--bar);color:#fff}
+#panel .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#panel .cell{padding:14px 2px;text-align:center;background:var(--band);border-radius:10px;
+font-size:19px;font-weight:900;cursor:pointer}
+#panel .cell.cur{background:var(--bar);color:#fff}
+#panel .bookrow{display:flex;align-items:center;padding:14px 12px;border-radius:10px;
+font-size:20px;font-weight:900;cursor:pointer}
+#panel .bookrow:nth-child(even){background:var(--band)}
+#panel .bookrow.cur{background:var(--sel)}
+#panel .bookrow .small{margin-left:8px;font-size:14px;color:var(--muted);font-weight:700}
 #actionbar{position:fixed;left:0;right:0;bottom:76px;z-index:29;background:var(--bar);color:#fff;
 display:none;align-items:center;gap:8px;padding:10px 12px;box-shadow:0 -4px 16px rgba(0,0,0,.35)}
 #actionbar.show{display:flex}
@@ -120,6 +141,8 @@ nav.bottom button:disabled{opacity:.45}
   <button id="themeBtn">夜間</button>
   <button id="bmBtn">書籤</button>
 </header>
+
+<div id="panelWrap"><div id="panelShade"></div><div id="panel"></div></div>
 
 <main>
   <section id="view-reader" class="view active">
@@ -655,11 +678,57 @@ $("smaller").onclick=function(){setFontSize(state.font-2,true)};
 $("bigger").onclick=function(){setFontSize(state.font+2,true)};
 $("themeBtn").onclick=function(){state.dark=!state.dark;applySettings()};
 $("bmBtn").onclick=function(){renderBookmarks();setView("bookmarks")};
+var panelKind=null,panelBook=0,panelTestament=0;
+function closePanel(){panelKind=null;$("panelWrap").classList.remove("show")}
+function openPanel(kind){
+ if(panelKind===kind){closePanel();return}
+ panelKind=kind;panelBook=state.book;panelTestament=BOOKS[state.book][3];
+ renderPanel();$("panelWrap").classList.add("show");
+ var cur=$("panel").querySelector(".cur");
+ if(cur)cur.scrollIntoView({block:"center"});
+}
+function renderPanel(){
+ var p=$("panel"),html="";
+ if(panelKind==="book"){
+  html+='<div class="phead"><span class="ptitle">選擇書卷</span>'+
+   '<button data-t="0"'+(panelTestament===0?' class="on"':'')+'>舊約</button>'+
+   '<button data-t="1"'+(panelTestament===1?' class="on"':'')+'>新約</button></div>';
+  BOOKS.forEach(function(b,i){
+   if(b[3]!==panelTestament)return;
+   html+='<div class="bookrow'+(i===state.book?" cur":"")+'" data-book="'+i+'">'+esc(b[0])+
+    '<span class="small">共'+b[2]+'章</span></div>';
+  });
+ }else{
+  var b=BOOKS[panelBook];
+  html+='<div class="phead"><span class="ptitle">'+esc(b[0])+' 共'+b[2]+'章</span>'+
+   '<button data-act="books">換書卷</button></div><div class="grid">';
+  for(var c=1;c<=b[2];c++){
+   var cur=(panelBook===state.book&&c===state.chapter);
+   html+='<div class="cell'+(cur?" cur":"")+'" data-chap="'+c+'">'+c+'</div>';
+  }
+  html+='</div>';
+ }
+ p.innerHTML=html;
+ Array.prototype.forEach.call(p.querySelectorAll("[data-t]"),function(el){
+  el.onclick=function(){panelTestament=Number(el.getAttribute("data-t"));renderPanel()};
+ });
+ Array.prototype.forEach.call(p.querySelectorAll("[data-book]"),function(el){
+  el.onclick=function(){panelBook=Number(el.getAttribute("data-book"));
+   panelKind="chapter";renderPanel();$("panel").scrollTop=0};
+ });
+ Array.prototype.forEach.call(p.querySelectorAll("[data-chap]"),function(el){
+  el.onclick=function(){var c=Number(el.getAttribute("data-chap"));
+   closePanel();go(panelBook,c)};
+ });
+ var bk=p.querySelector('[data-act="books"]');
+ if(bk)bk.onclick=function(){panelKind="book";
+  panelTestament=BOOKS[panelBook][3];renderPanel();$("panel").scrollTop=0};
+}
+$("panelShade").onclick=closePanel;
 $("headTitle").onclick=function(e){
  if(view==="reader"){
   var act=e.target&&e.target.getAttribute?e.target.getAttribute("data-act"):null;
-  if(act==="chapter"){chapterBook=state.book;renderChapters();setView("chapters")}
-  else{testament=BOOKS[state.book][3];renderBooks();setView("books")}
+  openPanel(act==="chapter"?"chapter":"book");
  }
  else if(view==="chapters"){testament=BOOKS[chapterBook][3];renderBooks();setView("books")}
 };
@@ -675,7 +744,7 @@ function setFontSize(f,save){
  if(save)saveState();
 }
 document.addEventListener("touchstart",function(e){
- if(searchOpen)return;
+ if(searchOpen||panelKind)return;
  if(e.touches.length===2){
   pinching=true;touchX=null;touchY=null;
   pinchStartDist=touchDist(e.touches);pinchStartFont=state.font;
