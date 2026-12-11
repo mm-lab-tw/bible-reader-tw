@@ -37,9 +37,10 @@ cursor:pointer;font-size:calc(var(--font)*.85);font-weight:900;border-bottom:1px
 .searchitem .small{font-size:15px;color:var(--muted);font-weight:700}
 #searchResults{overflow-y:auto;max-height:calc(100vh - 120px)}
 main{padding:54px 0 140px}
+body.selecting main{padding-bottom:230px}
 .view{display:none}.view.active{display:block}
 .sub{color:var(--muted);margin:12px 16px 6px;font-size:14px;font-weight:600}
-.verse{position:relative;display:flex;gap:8px;padding:12px 8px;background:var(--bg);cursor:pointer;align-items:flex-start}
+.verse{scroll-margin-bottom:240px;position:relative;display:flex;gap:8px;padding:12px 8px;background:var(--bg);cursor:pointer;align-items:flex-start}
 .verse:nth-child(even){background:var(--band)}
 .verse.selected{background:var(--sel)}
 .verse.flash{background:var(--sel);box-shadow:inset 0 0 0 3px var(--check)}
@@ -225,7 +226,7 @@ function buzz(ms){try{
  if(window.AndroidBridge&&AndroidBridge.vibrate){AndroidBridge.vibrate(ms||60);return}
  if(navigator.vibrate)navigator.vibrate(ms||60);
 }catch(e){}}
-function tapBuzz(){buzz(18)}
+function tapBuzz(){buzz(10)}
 function saveState(){store.set("state",state)}
 function applySettings(){
  document.documentElement.style.setProperty("--font",state.font+"px");
@@ -347,6 +348,10 @@ function toggleSelect(el,verse){
  else{selected[verse]=true;el.classList.add("selected")}
  tapBuzz();
  updateActionBar();
+ if(selected[verse]){
+  var barTop=window.innerHeight-190,rect=el.getBoundingClientRect();
+  if(rect.bottom>barTop)window.scrollBy({top:rect.bottom-barTop+12,behavior:"smooth"});
+ }
 }
 function selectedList(){
  return Object.keys(selected).map(Number).sort(function(a,b){return a-b});
@@ -363,7 +368,9 @@ function refLabel(list){
 }
 function updateActionBar(){
  var list=selectedList(),bar=$("actionbar");
- if(view!=="reader"||!list.length){bar.classList.remove("show");return}
+ if(view!=="reader"||!list.length){bar.classList.remove("show");
+  document.body.classList.remove("selecting");return}
+ document.body.classList.add("selecting");
  bar.classList.add("show");
  $("selInfo").textContent="已選 "+list.length+" 節";
  var allBm=list.every(isBookmarked);
@@ -598,7 +605,7 @@ function deleteCheckedBookmarks(){
  bmMulti=false;bmChecked={};
  renderBookmarks();renderBottom();
  refreshBookmarkMarks();
- buzz();
+ buzz(40);
  undoToast("已刪除 "+list.length+" 個書籤",function(){
   bookmarks=snapshot;store.set("bookmarks",bookmarks);
   renderBookmarks();renderBottom();
@@ -635,13 +642,13 @@ function renderBookmarks(){
  }).join("");
  if(bmMulti){
   $("bmCancel").onclick=exitBmMulti;
-  $("bmAll").onclick=function(){
+  $("bmAll").onclick=function(){tapBuzz();
    if(bmCheckedList().length===bookmarks.length)bmChecked={};
    else{bmChecked={};bookmarks.forEach(function(b,i){bmChecked[i]=true})}
    renderBookmarks();renderBottom();
   };
   Array.prototype.forEach.call(el.querySelectorAll("[data-check]"),function(row){
-   row.onclick=function(){
+   row.onclick=function(){tapBuzz();
     var i=Number(row.getAttribute("data-check"));
      if(bmChecked[i])delete bmChecked[i];else bmChecked[i]=true;
     renderBookmarks();renderBottom();
@@ -649,12 +656,12 @@ function renderBookmarks(){
   });
   return;
  }
- $("bmMultiBtn").onclick=function(){
+ $("bmMultiBtn").onclick=function(){tapBuzz();
   bmMulti=true;bmChecked={};
   renderBookmarks();renderBottom();
  };
  Array.prototype.forEach.call(el.querySelectorAll(".go"),function(btn){
-  btn.onclick=function(){var b=bookmarks[Number(btn.getAttribute("data-i"))];
+  btn.onclick=function(){tapBuzz();var b=bookmarks[Number(btn.getAttribute("data-i"))];
    go(b.book,b.chapter,b.verse)};
  });
  Array.prototype.forEach.call(el.querySelectorAll("[data-del]"),function(btn){
@@ -663,7 +670,7 @@ function renderBookmarks(){
    bookmarks.splice(Number(btn.getAttribute("data-del")),1);
    store.set("bookmarks",bookmarks);renderBookmarks();renderBottom();
    refreshBookmarkMarks();
-   buzz();
+   buzz(40);
    undoToast("已刪除書籤",function(){
     bookmarks=snapshot;store.set("bookmarks",bookmarks);
     renderBookmarks();renderBottom();
@@ -672,8 +679,8 @@ function renderBookmarks(){
    })};
  });
 }
-$("copyBtn").onclick=function(){buzz(30);copySelected()};
-$("bookmarkBtn").onclick=function(){buzz(30);bookmarkSelected()};
+$("copyBtn").onclick=function(){buzz(20);copySelected()};
+$("bookmarkBtn").onclick=function(){buzz(20);bookmarkSelected()};
 $("clearBtn").onclick=clearSelection;
 $("smaller").onclick=function(){setFontSize(state.font-2,true)};
 $("bigger").onclick=function(){setFontSize(state.font+2,true)};
