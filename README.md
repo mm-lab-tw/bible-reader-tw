@@ -5,8 +5,8 @@
 
 目前版本：**v2.7**
 
-本專案的介面靈感來自《聖經 - 快速聖經》的一節一行帶狀列排版，
-程式碼為獨立重新實作，與原作者無關，亦非其官方作品。
+排版參考了《聖經 - 快速聖經》的一節一行帶狀列，
+程式是自己重寫的，與原作者無關，也不是官方作品。
 
 ## 功能
 
@@ -17,7 +17,8 @@
 - **快速跳章**：輸入「林前13」「詩篇23」「約3:16」
   「哥林多前書第十三章」等寫法直接跳到該章節，邊打邊有候選
 - **日間／夜間模式**，字體大小可調（A−／A＋ 或雙指縮放）
-- **左右滑動換章**，底部「上一章／選擇章篇／下一章」導覽
+- **左右滑動換章**，底部有「上一章／首頁／下一章」，
+  點上面書卷名或章節會滑出清單直接選
 - 章節會先抓下來存在手機裡，翻章不用等；讀過的章節沒網路也能看
 - 記住上次閱讀位置與偏好設定
 - **無廣告**、無登入、無追蹤
@@ -46,8 +47,8 @@ export ANDROID_SDK_ROOT=/path/to/android-sdk
 ./build.sh
 ```
 
-沒有設定簽章時會產出未簽章的 `build/bible-reader-unsigned.apk`。
-要產出可安裝的簽章版，請自備 keystore，透過環境變數傳入
+沒有設定簽章時會做出未簽章的 `build/bible-reader-unsigned.apk`。
+要做出可安裝的簽章版，請自備 keystore，透過環境變數傳入
 （不要把 keystore 或密碼放進 repo）：
 
 ```bash
@@ -55,7 +56,7 @@ export KEYSTORE=/path/to/your.keystore
 export KEYSTORE_PASSWORD='你的 keystore 密碼'
 export KEY_ALIAS=bible-reader   # 可選，預設 bible-reader
 ./build.sh
-# 產出 build/bible-reader.apk
+# 做出 build/bible-reader.apk
 ```
 
 其他可選環境變數：`BUILD_TOOLS_VERSION`（預設 34.0.0）、
@@ -68,10 +69,9 @@ repo 內不需要任何 PNG 圖檔即可編譯。
 ## 專案結構
 
 - `AndroidManifest.xml` — App 設定（package `app.mm.biblereader`）
-- `src/app/mm/biblereader/MainActivity.java` — WebView 外殼與原生橋接
-  （經文抓取、剪貼簿、震動）
-- `assets/index.html` — 閱讀介面與全部前端邏輯
-- `res/` — icon 與顏色資源
+- `src/app/mm/biblereader/MainActivity.java` — WebView 外殼，負責抓經文、剪貼簿、震動
+- `assets/index.html` — 閱讀畫面，程式都在這一個檔案裡
+- `res/` — icon 和顏色設定
 - `build.sh` — 編譯腳本
 
 ## 關於這個專案
