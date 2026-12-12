@@ -17,8 +17,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bar);colo
 padding:8px;display:flex;align-items:center;gap:6px}
 header .title{font-weight:900;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);
-border-radius:10px;padding:7px 7px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
-header button.iconbtn{padding:6px 7px;line-height:0}
+border-radius:10px;padding:0 9px;height:38px;font-size:14px;font-weight:700;white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center}
+header button.iconbtn{padding:0 9px;line-height:0}
+#smaller,#bigger{font-size:13px;padding:0 8px}
 header button.iconbtn svg{width:19px;height:19px;display:block}
 @media (max-width:380px){header .title{font-size:16px}header button{font-size:13px;padding:6px 6px}
 header button.iconbtn{padding:5px 6px}header button.iconbtn svg{width:18px;height:18px}}
@@ -138,7 +139,7 @@ nav.bottom button:disabled{opacity:.45}
   <div class="title" id="headTitle">聖經閱讀器</div>
   <button id="searchBtn" class="iconbtn" aria-label="搜尋跳章" title="搜尋跳章"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
   <button id="smaller">A−</button>
-  <button id="bigger">A＋</button>
+  <button id="bigger">A+</button>
   <button id="themeBtn">夜間</button>
   <button id="bmBtn">書籤</button>
 </header>
@@ -277,7 +278,7 @@ function renderBottom(){
   delBtn.className="danger";delBtn.disabled=!n;
   nav.appendChild(delBtn);
  }else{
-  nav.appendChild(navBtn("回到閱讀",function(){setView("reader")}));
+  nav.appendChild(navBtn("回到經文",function(){setView("reader")}));
   nav.appendChild(navBtn("首頁",function(){renderBooks();setView("books")}));
  }
 }
