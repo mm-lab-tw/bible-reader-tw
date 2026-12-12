@@ -154,7 +154,7 @@ nav.bottom button:disabled{opacity:.45}
 <main>
   <section id="view-reader" class="view active">
     <div id="verses"></div>
-    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）</footer>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br><span id="verInfo" style="opacity:.65">v2.22</span></footer>
   </section>
   <section id="view-books" class="view"><div id="bookList"></div></section>
   <section id="view-chapters" class="view"><div id="chapterList"></div></section>
@@ -998,6 +998,18 @@ $("searchInput").addEventListener("keydown",function(e){
 applySettings();
 if(firstRun){renderBooks();setView("books")}
 else{renderBottom();updateHeader();loadChapter()}
+
+$("verInfo").onclick=function(){
+ var el=this;el.textContent="檢查中…";
+ fetch("https://api.github.com/repos/mm-lab-tw/bible-reader-tw/releases/latest")
+ .then(function(r){return r.json()}).then(function(d){
+  var latest=(d.tag_name||"").replace(/^v/,"");
+  if(latest&&latest!=="2.22"){
+   var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
+   el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
+  }else el.textContent="v2.22（最新版）";
+ }).catch(function(){el.textContent="v2.22（檢查失敗）"});
+};
 </script>
 </body>
 </html>
