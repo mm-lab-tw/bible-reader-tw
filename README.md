@@ -25,7 +25,7 @@
 
 ## 經文來源與授權
 
-經文來自台灣**信望愛站（FHL）**的《FHL和合本》，透過其公開的
+經文來自台灣**信望愛站**（FHL）的《FHL和合本》，透過其公開的
 Bible API 一章一章抓（`version=unv`，繁體中文，不含 Strong 編號），
 App 內有標示出處。
 
@@ -81,7 +81,7 @@ repo 內不需要任何 PNG 圖檔即可編譯。
 
 ## 授權
 
-本專案程式碼以 **GNU General Public License v3.0（GPL-3.0）** 授權，
+本專案程式碼以 **GNU General Public License v3.0**（GPL-3.0） 授權，
 完整條文見 [LICENSE](LICENSE)。簡單說：你可以自由使用、修改、散布，
 但修改後再散布的版本也必須以 GPL-3.0 開源。
 
