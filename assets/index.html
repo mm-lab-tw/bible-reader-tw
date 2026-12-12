@@ -1004,7 +1004,7 @@ $("verInfo").onclick=function(){
  fetch("https://api.github.com/repos/mm-lab-tw/bible-reader-tw/releases/latest")
  .then(function(r){return r.json()}).then(function(d){
   var latest=(d.tag_name||"").replace(/^v/,"");
-  if(latest&&latest!=="2.22"){
+  var cur="2.22".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
    var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
    el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
   }else el.textContent="v2.22（最新版）";
