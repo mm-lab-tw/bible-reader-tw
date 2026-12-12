@@ -200,8 +200,9 @@ var store={
  get:function(k,f){try{var v=localStorage.getItem("bible-reader:"+k);return v===null?f:JSON.parse(v)}catch(e){return f}},
  set:function(k,v){try{localStorage.setItem("bible-reader:"+k,JSON.stringify(v))}catch(e){}}
 };
-var state=store.get("state",{book:22,chapter:31,font:24,dark:false});
-if(!BOOKS[state.book])state={book:22,chapter:31,font:24,dark:false};
+var firstRun=store.get("state",null)===null;
+var state=store.get("state",{book:0,chapter:1,font:24,dark:false});
+if(!BOOKS[state.book])state={book:0,chapter:1,font:24,dark:false};
 var bookmarks=store.get("bookmarks",[]);
 var bmMulti=false,bmChecked={};
 var currentVerses=[];
@@ -976,7 +977,9 @@ $("searchInput").addEventListener("keydown",function(e){
  else if(e.key==="Escape")closeSearch();
 });
 
-applySettings();renderBottom();updateHeader();loadChapter();
+applySettings();
+if(firstRun){renderBooks();setView("books")}
+else{renderBottom();updateHeader();loadChapter()}
 </script>
 </body>
 </html>
