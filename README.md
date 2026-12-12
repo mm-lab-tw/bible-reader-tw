@@ -5,6 +5,16 @@
 
 目前版本：**v2.8**
 
+## 版本
+
+| 裝置 | 用法 | 連結 |
+| --- | --- | --- |
+| Android 手機／平板 | 下載 APK 安裝 | [Releases](https://github.com/mm-lab-tw/bible-reader-tw/releases) |
+| iPad／iPhone | Safari 打開，加入主畫面 | [網頁版](https://mm-lab-tw.github.io/bible-reader-web/) |
+| 電腦 | 瀏覽器直接開 | [網頁版](https://mm-lab-tw.github.io/bible-reader-web/) |
+
+兩個版本功能一樣，書籤存在各自的裝置上，不會互通。
+
 排版參考了《聖經 - 快速聖經》的一節一行帶狀列，
 程式是自己重寫的，與原作者無關，也不是官方作品。
 
