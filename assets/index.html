@@ -247,7 +247,7 @@ function setView(v){
    $("view-"+x).classList.toggle("active",x===v)});
  /* 回到閱讀頁時即時同步書籤小紅標（書籤可能剛在列表頁被刪/復原） */
  if(v==="reader")refreshBookmarkMarks();
- renderBottom();updateHeader();window.scrollTo(0,0);
+ renderBottom();updateHeader();updateActionBar();window.scrollTo(0,0);
 }
 function fitHeader(){
  var h=document.querySelector("header"),t=$("headTitle");
