@@ -154,7 +154,7 @@ nav.bottom button:disabled{opacity:.45}
 <main>
   <section id="view-reader" class="view active">
     <div id="verses"></div>
-    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br><span id="verInfo" style="opacity:.65">v2.23</span></footer>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br><span id="verInfo" style="opacity:.65">v2.24</span></footer>
   </section>
   <section id="view-books" class="view"><div id="bookList"></div></section>
   <section id="view-chapters" class="view"><div id="chapterList"></div></section>
@@ -241,6 +241,7 @@ function applySettings(){
  document.body.classList.toggle("dark",!!state.dark);
  $("themeBtn").textContent=state.dark?"日間":"夜間";saveState();
 }
+function unit(b){return b===18?"篇":"章"}
 function setView(v){
  view=v;
  ["reader","books","chapters","bookmarks"].forEach(function(x){
@@ -260,10 +261,10 @@ function fitHeader(){
 function updateHeader(){
  var b=BOOKS[state.book];
  $("headTitle").classList.toggle("clickable",view==="reader"||view==="chapters");
- if(view==="reader")$("headTitle").innerHTML='<span data-act="book">'+esc(b[0])+' ▾</span> <span data-act="chapter">第'+state.chapter+'章 ▾</span>';
+ if(view==="reader")$("headTitle").innerHTML='<span data-act="book">'+esc(b[0])+' ▾</span> <span data-act="chapter">第'+state.chapter+unit(state.book)+' ▾</span>';
  else if(view==="books")$("headTitle").textContent=(testament?"新約":"舊約")+"書卷";
  else if(view==="chapters"){var cb=BOOKS[chapterBook];
-   $("headTitle").textContent=cb[0]+" 共"+cb[2]+"章"}
+   $("headTitle").textContent=cb[0]+" 共"+cb[2]+unit(chapterBook)}
  else $("headTitle").textContent="我的書籤";
  fitHeader();
 }
@@ -302,7 +303,7 @@ function renderBooks(){
  BOOKS.forEach(function(b,i){
   if(b[3]!==testament)return;
   html+='<div class="rowitem" data-book="'+i+'"><span class="grow">'+esc(b[0])+
-   ' <span class="small">共'+b[2]+'章</span></span><span class="arrow">&gt;</span></div>';
+   ' <span class="small">共'+b[2]+unit(i)+'</span></span><span class="arrow">&gt;</span></div>';
  });
  $("bookList").innerHTML=html;
  Array.prototype.forEach.call($("bookList").children,function(el){
@@ -314,7 +315,7 @@ function renderChapters(){
  var b=BOOKS[chapterBook],html="";
  for(var c=1;c<=b[2];c++){
   html+='<div class="rowitem" data-chap="'+c+'"><span class="grow">第 '+c+
-   ' 章</span><span class="arrow">&gt;</span></div>';
+   ' '+unit(chapterBook)+'</span><span class="arrow">&gt;</span></div>';
  }
  $("chapterList").innerHTML=html;
  Array.prototype.forEach.call($("chapterList").children,function(el){
@@ -724,11 +725,11 @@ function renderPanel(){
   BOOKS.forEach(function(b,i){
    if(b[3]!==panelTestament)return;
    html+='<div class="bookrow'+(rowIdx++%2?" alt":"")+(i===state.book?" cur":"")+'" data-book="'+i+'">'+esc(b[0])+
-    '<span class="small">共'+b[2]+'章</span></div>';
+    '<span class="small">共'+b[2]+unit(i)+'</span></div>';
   });
  }else{
   var b=BOOKS[panelBook];
-  html+='<div class="phead"><span class="ptitle">'+esc(b[0])+' 共'+b[2]+'章</span>'+
+  html+='<div class="phead"><span class="ptitle">'+esc(b[0])+' 共'+b[2]+unit(panelBook)+'</span>'+
    '<button data-act="books">換書卷</button></div><div class="grid">';
   for(var c=1;c<=b[2];c++){
    var cur=(panelBook===state.book&&c===state.chapter);
@@ -1003,11 +1004,11 @@ $("verInfo").onclick=function(){
  fetch("https://api.github.com/repos/mm-lab-tw/bible-reader-tw/releases/latest")
  .then(function(r){return r.json()}).then(function(d){
   var latest=(d.tag_name||"").replace(/^v/,"");
-  var cur="2.23".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
+  var cur="2.24".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
    var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
    el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
-  }else el.textContent="v2.23（最新版）";
- }).catch(function(){el.textContent="v2.23（檢查失敗）"});
+  }else el.textContent="v2.24（最新版）";
+ }).catch(function(){el.textContent="v2.24（檢查失敗）"});
 };
 </script>
 </body>
