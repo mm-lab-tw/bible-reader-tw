@@ -154,7 +154,7 @@ nav.bottom button:disabled{opacity:.45}
 <main>
   <section id="view-reader" class="view active">
     <div id="verses"></div>
-    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br><span id="verInfo" style="opacity:.65">v2.24</span></footer>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br><span id="verInfo" style="opacity:.65">v2.25</span></footer>
   </section>
   <section id="view-books" class="view"><div id="bookList"></div></section>
   <section id="view-chapters" class="view"><div id="chapterList"></div></section>
@@ -242,7 +242,10 @@ function applySettings(){
  $("themeBtn").textContent=state.dark?"日間":"夜間";saveState();
 }
 function unit(b){return b===18?"篇":"章"}
+var navStack=[],navSuppress=false;
+function pushNav(){if(navSuppress)return;navStack.push({view:view,book:state.book,chapter:state.chapter,chapterBook:chapterBook,testament:testament});if(navStack.length>50)navStack.shift()}
 function setView(v){
+ if(v!==view)pushNav();
  view=v;
  ["reader","books","chapters","bookmarks"].forEach(function(x){
    $("view-"+x).classList.toggle("active",x===v)});
@@ -434,14 +437,14 @@ function showLoadHint(text,retryTarget){
    loadChapter(retryTarget.scrollVerse);
  }:null;
 }
-function hideLoadHint(){var h=$("loadHint");h.className="";h.onclick=null}
+function hideLoadHint(){var h=$("loadHint");h.className="";h.onclick=null;$("verses").style.opacity=""}
 function loadChapter(scrollVerse){
  clearSelection();
  var mySeq=++loadSeq;
  var myBook=state.book,myChap=state.chapter,b=BOOKS[myBook];
  var cached=store.get(cacheKeyFor(myBook,myChap),null);
  if(cached&&cached.length){
-  loadingChapter=false;hideLoadHint();
+  loadingChapter=false;hideLoadHint();document.getElementById("verses").style.opacity="";
   currentVerses=cached;displayed={book:myBook,chapter:myChap};
   updateHeader();renderVerses();afterLoad(scrollVerse);
   schedulePrefetch();
@@ -452,7 +455,7 @@ function loadChapter(scrollVerse){
  var keepOld=!!(displayed&&currentVerses.length&&
    document.querySelector("#verses .verse"));
  if(keepOld){
-  showLoadHint("載入 "+b[0]+" 第"+myChap+"章…");
+  showLoadHint("載入 "+b[0]+" 第"+myChap+unit(myBook)+"…");document.getElementById("verses").style.opacity=".35";
  }else{
   updateHeader();
   $("verses").innerHTML='<div class="status">載入經文中…</div>';
@@ -539,6 +542,7 @@ function afterLoad(scrollVerse){
  }else window.scrollTo(0,0);
 }
 function go(book,chapter,scrollVerse){
+ if(view==="reader"&&(book!==state.book||chapter!==state.chapter))pushNav();
  state.book=book;state.chapter=chapter;saveState();
  if(view!=="reader")setView("reader");
  else renderBottom();
@@ -808,9 +812,18 @@ document.addEventListener("touchcancel",function(){
 },{passive:true});
 window.__back=function(){
  if(searchOpen){closeSearch();return true}
+ if(panelKind){closePanel();return true}
  if(view==="bookmarks"&&bmMulti){exitBmMulti();return true}
- if(view!=="reader"){setView("reader");return true}
  if(selectedList().length){clearSelection();return true}
+ var prev=navStack.pop();
+ if(prev){navSuppress=true;chapterBook=prev.chapterBook;testament=prev.testament;
+  state.book=prev.book;state.chapter=prev.chapter;saveState();
+  if(prev.view==="books")renderBooks();
+  if(prev.view==="chapters")renderChapters();
+  if(prev.view==="bookmarks")renderBookmarks();
+  setView(prev.view);navSuppress=false;
+  if(prev.view==="reader")loadChapter();
+  return true}
  return false;
 };
 
@@ -1004,11 +1017,11 @@ $("verInfo").onclick=function(){
  fetch("https://api.github.com/repos/mm-lab-tw/bible-reader-tw/releases/latest")
  .then(function(r){return r.json()}).then(function(d){
   var latest=(d.tag_name||"").replace(/^v/,"");
-  var cur="2.24".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
+  var cur="2.25".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
    var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
    el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
-  }else el.textContent="v2.24（最新版）";
- }).catch(function(){el.textContent="v2.24（檢查失敗）"});
+  }else el.textContent="v2.25（最新版）";
+ }).catch(function(){el.textContent="v2.25（檢查失敗）"});
 };
 </script>
 </body>
