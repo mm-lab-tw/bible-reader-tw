@@ -53,8 +53,8 @@ body.selecting main{padding-bottom:230px}
 .num{color:var(--num);font-weight:900;font-size:calc(var(--font)*.8);min-width:2.6em;
 line-height:1.45;flex:none}
 .text{font-size:var(--font);font-weight:700;line-height:1.45;letter-spacing:0;text-align:left;flex:1;min-width:0}
-.mark{position:absolute;right:4px;top:8px;font-size:16px;line-height:1.2;pointer-events:none}
-.check{position:absolute;right:6px;bottom:8px;font-size:18px;font-weight:900;color:var(--check);line-height:1.2;visibility:hidden;pointer-events:none}
+.mark{position:absolute;right:6px;top:0;width:10px;height:22px;background:var(--num);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);pointer-events:none;display:none}
+.check{position:absolute;right:4px;bottom:8px;width:14px;text-align:center;font-size:14px;font-weight:900;color:var(--check);line-height:1.2;visibility:hidden;pointer-events:none}
 .verse.selected .check{visibility:visible}
 .rowitem{display:flex;align-items:center;gap:10px;padding:20px 18px;background:var(--bg);cursor:pointer;
 font-size:24px;font-weight:900;border-bottom:1px solid var(--border)}
@@ -154,7 +154,7 @@ nav.bottom button:disabled{opacity:.45}
 <main>
   <section id="view-reader" class="view active">
     <div id="verses"></div>
-    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br>分節補正：和合本有71節與上一節合併標示，已照和合本2010分節位置，用原經文用字分開<br><span id="verInfo" style="opacity:.65">v2.27</span></footer>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br>分節補正：和合本有71節與上一節合併標示，已照和合本2010分節位置，用原經文用字分開<br><span id="verInfo" style="opacity:.65">v2.28</span></footer>
   </section>
   <section id="view-books" class="view"><div id="bookList"></div></section>
   <section id="view-chapters" class="view"><div id="chapterList"></div></section>
@@ -342,7 +342,7 @@ function refreshBookmarkMarks(){
    if(!mark)return;
    var on=bookmarks.some(function(b){return b.book===book&&
     b.chapter===chap&&b.verse===verse});
-   mark.textContent=on?"🔖":"";
+   mark.style.display=on?"block":"none";
   });
  updateActionBar();
 }
@@ -355,7 +355,7 @@ function renderVerses(){fixVerses();
   html+='<div class="verse'+(vi%2?" band":"")+(selected[v.verse]?" selected":"")+'" data-verse="'+v.verse+'">'+
    '<span class="num">'+state.chapter+":"+v.verse+'</span>'+
    '<span class="text">'+esc(v.text)+'</span>'+
-   '<span class="mark">'+(isBookmarked(v.verse)?"🔖":"")+'</span>'+
+   '<span class="mark" style="display:'+(isBookmarked(v.verse)?"block":"none")+'"></span>'+
    '<span class="check">✓</span></div>';
  });
  $("verses").innerHTML=html;
@@ -1040,8 +1040,8 @@ $("verInfo").onclick=function(){
   var cur="2.26".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
    var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
    el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
-  }else el.textContent="v2.27（最新版）";
- }).catch(function(){el.textContent="v2.27（檢查失敗）"});
+  }else el.textContent="v2.28（最新版）";
+ }).catch(function(){el.textContent="v2.28（檢查失敗）"});
 };
 </script>
 </body>
