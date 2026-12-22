@@ -154,7 +154,7 @@ nav.bottom button:disabled{opacity:.45}
 <main>
   <section id="view-reader" class="view active">
     <div id="verses"></div>
-    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br>分節補正：和合本有71節與上一節合併標示，已照和合本2010分節位置，用原經文用字分開<br><span id="verInfo" style="opacity:.65">v2.26</span></footer>
+    <footer class="source">經文來源：信望愛站 FHL 和合本（繁體）<br>段落標題：新標點和合本（公有領域）<br>分節補正：和合本有71節與上一節合併標示，已照和合本2010分節位置，用原經文用字分開<br><span id="verInfo" style="opacity:.65">v2.27</span></footer>
   </section>
   <section id="view-books" class="view"><div id="bookList"></div></section>
   <section id="view-chapters" class="view"><div id="chapterList"></div></section>
@@ -638,6 +638,19 @@ function deleteCheckedBookmarks(){
   toast("已復原 "+list.length+" 個書籤");
  });
 }
+function bmGroups(){
+ var idx=bookmarks.map(function(b,i){return i}).sort(function(a,b){
+  var x=bookmarks[a],y=bookmarks[b];
+  return x.book-y.book||x.chapter-y.chapter||x.verse-y.verse});
+ var groups=[];
+ idx.forEach(function(i){
+  var b=bookmarks[i],g=groups[groups.length-1];
+  if(g&&g.book===b.book&&g.chapter===b.chapter&&b.verse===g.end+1){
+   g.end=b.verse;g.items.push(i);g.texts.push(b.text);
+  }else groups.push({book:b.book,chapter:b.chapter,start:b.verse,end:b.verse,items:[i],texts:[b.text]});
+ });
+ return groups;
+}
 function renderBookmarks(){
  var el=$("bookmarkList");
  if(!bookmarks.length){
@@ -645,25 +658,28 @@ function renderBookmarks(){
   el.innerHTML='<div class="status">還沒有書籤。<br>讀經時點選經文，再按下方「加書籤」就會存在這裡。</div>';
   return;
  }
+ var groups=bmGroups();
  var n=bmCheckedList().length;
  var tools=bmMulti
   ?'<div class="bmtools"><span class="info">已選 '+n+' 個書籤</span>'+
    '<button id="bmAll">'+(n===bookmarks.length?"取消全選":"全選")+'</button>'+
    '<button id="bmCancel">取消</button></div>'
-  :'<div class="bmtools"><span class="info">共 '+bookmarks.length+' 個書籤</span>'+
+  :'<div class="bmtools"><span class="info">共 '+groups.length+' 個書籤</span>'+
    '<button id="bmMultiBtn">多選刪除</button></div>';
- el.innerHTML=tools+bookmarks.map(function(b,i){
-  var checked=!!bmChecked[i];
+ el.innerHTML=tools+groups.map(function(g,gi){
+  var ref=esc(BOOKS[g.book][0])+" "+g.chapter+":"+g.start+(g.end>g.start?"-"+g.end:"");
+  var preview=esc(g.texts.join(" "));
+  var checked=g.items.every(function(i){return bmChecked[i]});
   if(bmMulti){
-   return '<div class="bmrow'+(checked?" bmsel":"")+'" data-check="'+i+'">'+
-    '<span class="bmcheck">'+(checked?"\u2713":"")+'</span>'+
-    '<div class="go"><div class="ref">'+esc(BOOKS[b.book][0])+" "+b.chapter+":"+b.verse+'</div>'+
-    '<div class="preview">'+esc(b.text)+'</div></div></div>';
+   return '<div class="bmrow'+(checked?" bmsel":"")+'" data-check="'+gi+'">'+
+    '<span class="bmcheck">'+(checked?"✓":"")+'</span>'+
+    '<div class="go"><div class="ref">'+ref+'</div>'+
+    '<div class="preview">'+preview+'</div></div></div>';
   }
-  return '<div class="bmrow"><button class="go" data-i="'+i+'">'+
-   '<div class="ref">'+esc(BOOKS[b.book][0])+" "+b.chapter+":"+b.verse+'</div>'+
-   '<div class="preview">'+esc(b.text)+'</div></button>'+
-   '<button class="del" data-del="'+i+'">刪除</button></div>';
+  return '<div class="bmrow"><button class="go" data-i="'+gi+'">'+
+   '<div class="ref">'+ref+'</div>'+
+   '<div class="preview">'+preview+'</div></button>'+
+   '<button class="del" data-del="'+gi+'">刪除</button></div>';
  }).join("");
  if(bmMulti){
   $("bmCancel").onclick=exitBmMulti;
@@ -674,8 +690,9 @@ function renderBookmarks(){
   };
   Array.prototype.forEach.call(el.querySelectorAll("[data-check]"),function(row){
    row.onclick=function(){tapBuzz();
-    var i=Number(row.getAttribute("data-check"));
-     if(bmChecked[i])delete bmChecked[i];else bmChecked[i]=true;
+    var g=groups[Number(row.getAttribute("data-check"))];
+    var on=g.items.every(function(i){return bmChecked[i]});
+    g.items.forEach(function(i){if(on)delete bmChecked[i];else bmChecked[i]=true});
     renderBookmarks();renderBottom();
    };
   });
@@ -686,13 +703,15 @@ function renderBookmarks(){
   renderBookmarks();renderBottom();
  };
  Array.prototype.forEach.call(el.querySelectorAll(".go"),function(btn){
-  btn.onclick=function(){tapBuzz();var b=bookmarks[Number(btn.getAttribute("data-i"))];
-   go(b.book,b.chapter,b.verse)};
+  btn.onclick=function(){tapBuzz();var g=groups[Number(btn.getAttribute("data-i"))];
+   go(g.book,g.chapter,g.start)};
  });
  Array.prototype.forEach.call(el.querySelectorAll("[data-del]"),function(btn){
   btn.onclick=function(){
+   var g=groups[Number(btn.getAttribute("data-del"))];
    var snapshot=bookmarks.slice();
-   bookmarks.splice(Number(btn.getAttribute("data-del")),1);
+   var drop={};g.items.forEach(function(i){drop[i]=true});
+   bookmarks=bookmarks.filter(function(b,i){return !drop[i]});
    store.set("bookmarks",bookmarks);renderBookmarks();renderBottom();
    refreshBookmarkMarks();
    buzz(40);
@@ -1021,8 +1040,8 @@ $("verInfo").onclick=function(){
   var cur="2.26".split(".").map(Number),lat=latest.split(".").map(Number);if(latest&&(lat[0]>cur[0]||(lat[0]===cur[0]&&lat[1]>cur[1]))){
    var asset=(d.assets||[]).filter(function(a){return /\.apk$/.test(a.name)})[0];
    el.innerHTML='有新版 v'+latest+(asset?'，<a href="'+asset.browser_download_url+'" style="color:inherit">點這裡下載</a>':"");
-  }else el.textContent="v2.26（最新版）";
- }).catch(function(){el.textContent="v2.26（檢查失敗）"});
+  }else el.textContent="v2.27（最新版）";
+ }).catch(function(){el.textContent="v2.27（檢查失敗）"});
 };
 </script>
 </body>
