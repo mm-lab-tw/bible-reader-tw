@@ -1032,7 +1032,7 @@ $("searchInput").addEventListener("keydown",function(e){
 applySettings();
 testament=BOOKS[state.book][3];renderBooks();setView("books");loadChapter()
 
-var APPVER="2.29";try{if(window.AndroidBridge&&AndroidBridge.appVersion){var av=AndroidBridge.appVersion();if(av)APPVER=av;}}catch(e){}$("verInfo").textContent="v"+APPVER;$("verInfo").onclick=function(){
+var APPVER="2.30";try{if(window.AndroidBridge&&AndroidBridge.appVersion){var av=AndroidBridge.appVersion();if(av)APPVER=av;}}catch(e){}$("verInfo").textContent="v"+APPVER;$("verInfo").onclick=function(){
  var el=this;el.textContent="檢查中…";
  fetch("https://api.github.com/repos/mm-lab-tw/bible-reader-tw/releases/latest")
  .then(function(r){return r.json()}).then(function(d){
