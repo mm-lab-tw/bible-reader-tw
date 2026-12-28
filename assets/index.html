@@ -757,7 +757,7 @@ function renderPanel(){
    '<button data-act="books">換書卷</button></div><div class="grid">';
   for(var c=1;c<=b[2];c++){
    var cur=(panelBook===state.book&&c===state.chapter);
-   html+='<div class="cell'+(cur?" cur":"")+(c%5===0?" five":"")+(c%50===0&&c<b[2]?" sep":"")+'" data-chap="'+c+'">'+c+'</div>';
+   html+='<div class="cell'+(cur?" cur":"")+(c%5===0?" five":"")+(c%50>40||c%50===0?" sep":"")+'" data-chap="'+c+'">'+c+'</div>';
   }
   html+='</div>';
  }
